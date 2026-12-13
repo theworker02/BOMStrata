@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+<title>BOMStrata</title>
+<defs><linearGradient id="t" x2=".35" y2="1"><stop stop-color="#9BE4AC"/><stop offset="1" stop-color="#3BA275"/></linearGradient></defs>
+<rect x="1" y="1" width="98" height="98" rx="24" fill="#101928" stroke="#354359" stroke-width="2"/>
+<g fill="url(#t)"><path d='m50 15 36 18-36 18-36-18zM14 62l12-6 24 12 24-12 12 6-36 19z'/><path fill='white' d='m14 48 9-5 27 14 27-14 9 5-36 18z'/></g></svg>

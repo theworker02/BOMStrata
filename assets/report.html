@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BOMStrata • Analysis report</title>
+<style>
+:root{color-scheme:dark;--accent:#9BE4AC;--ink:#f0f3f8;--sub:#abb6c8;--rule:#303846;--surface:#151b24}
+*{box-sizing:border-box}body{background:#0e131b;color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;margin:0}main{max-width:1120px;padding:0 42px;margin:auto}
+header,.brand,.actions,.tools,footer,.check{display:flex;align-items:center;gap:12px}header,.tools,footer{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--rule)}
+.brand{font-weight:650;font-size:20px;letter-spacing:-.5px}img{width:44px;border-radius:12px}button,input{background:var(--surface);color:inherit;border:1px solid #384453;padding:9px 14px;border-radius:7px;font:inherit;font-size:14px}button,summary{cursor:pointer}button:hover,summary:hover{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.kicker,small,footer,.check{font:12px/1.5 Consolas,monospace;color:var(--sub)}.kicker{color:var(--accent);letter-spacing:2px;margin:32px 0 7px;text-transform:uppercase}h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.7px;line-height:1.17;margin:0 0 24px;font-weight:610}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));background:var(--surface);border-block:1px solid var(--rule);border-left:3px solid var(--accent);padding:20px 0;row-gap:16px}
+.metric{padding:0 22px;border-right:1px solid var(--rule);color:var(--sub);font-size:14px;overflow-wrap:anywhere}.metric:last-child{border:0}.metric strong{display:block;color:var(--ink);font-size:30px;font-weight:600;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.check{padding:10px 0;border-bottom:1px solid var(--rule);flex-wrap:wrap}.check b{color:#99e7ba}.check.bad b{color:#ff9a95}h2{font-size:19px;letter-spacing:-.4px;margin:0;font-weight:600}.tools{margin:28px 0 14px;flex-wrap:wrap}
+#filter{width:220px;max-width:100%}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:12px 15px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}th{background:var(--surface);color:var(--sub);font-weight:500}th button{border:none;background:transparent;padding:0;border-radius:0}td:first-child{color:var(--accent)}tr:hover td{background:#ffffff05}.bar{display:inline-block;width:72px;height:6px;background:#303846;margin-left:14px;vertical-align:middle;border-radius:4px;overflow:hidden}.bar i{display:block;background:var(--accent);height:100%}#count{display:block;margin-top:10px}details{margin:24px 0;border:1px solid var(--rule);border-radius:8px;padding:14px 18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--sub);font-size:13px;max-height:55vh;overflow:auto}footer{margin:24px 0 32px}summary{font-weight:600}#empty{color:var(--sub);padding:14px}
+@media(max-width:650px){main{padding:0 16px}header{flex-wrap:wrap}.actions{gap:5px}.actions button{padding:8px}.brand{font-size:18px}#metrics{grid-template-columns:1fr 1fr}.metric{padding:0 12px;font-size:13px}.metric strong{font-size:24px}.bar{display:none}.tools input{width:100%}}
+@media print{body{background:white;--ink:#111;--sub:#444;--accent:#28476f;--surface:white;--rule:#ddd;color-scheme:light}.actions,#filter,details,.bar{display:none}main{padding:0}table{white-space:normal;font-size:11px}td,th{padding:5px;overflow-wrap:anywhere}.scroll{overflow:visible}}
+</style></head><body><main>
+<header><div class="brand"><img alt="" src="data:image/svg+xml;base64,@@ICON@@">BOMStrata</div>
+<div class="actions"><button id="save">Save JSON</button><button id="print">Print report</button></div></header>
+<div class="kicker">Magnexis &nbsp; / &nbsp; Offline report</div><h1 id="title">Analysis results</h1>
+<section id="metrics" aria-label="Measurements"></section><div id="checks"></div>
+<div class="tools"><h2 id="label">Report sections</h2><input type="search" id="filter" placeholder="Filter rows…" aria-label="Filter rows"></div>
+<div class="scroll"><table aria-labelledby="label"><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div id="empty" hidden>No rows match the filter.</div><small id="count" aria-live="polite"></small>
+<details><summary>Full JSON result</summary><pre id="raw">@@PAYLOAD@@</pre></details>
+<footer><span>BOMStrata &nbsp; / &nbsp; v0.4.0</span><span>Processed locally</span></footer>
+</main><script>
+'use strict';
+const spec={"heading": "Dependency routes", "mode": "routes", "metrics": ["largest_impact", "bottleneck_count", "unresolved_count"], "rows": "after.bottlenecks", "caption": "Dependency bottlenecks", "columns": ["ref", "count", "downstream"]};
+const el=id=>document.getElementById(id);
+const report=JSON.parse(el('raw').textContent);
+function append(parent,tag,text,style){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(style)node.className=style;
+ parent.appendChild(node);
+ return node;
+}
+function label(key){return key.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())}
+function display(v){
+ if(v==null)return '—';
+ if(typeof v==='number')return v.toLocaleString('en-US',{maximumFractionDigits:4});
+ return typeof v==='object'?JSON.stringify(v):String(v);
+}
+let data=report[spec.mode],rows,cols;
+if(data){
+ el('title').textContent=spec.heading;
+ el('label').textContent=spec.caption;
+ for(const key of spec.metrics){
+  const box=append(el('metrics'),'div',label(key),'metric');
+  append(box,'strong',display(data[key]));
+ }
+ cols=spec.columns;
+ rows=spec.rows==='@wheel'?['added','removed','changed','moved','ambiguous'].map(k=>({category:label(k),count:data[k].length})):spec.rows.split('.').reduce((v,k)=>v[k],data);
+}else{
+ el('metrics').hidden=true;el('metrics').style.display='none';
+ cols=['section','entries','value'];
+ rows=Object.entries(report).map(([section,v])=>({section,entries:v&&typeof v==='object'?Object.keys(v).length:1,value:v&&typeof v==='object'?(Array.isArray(v)?'List':'Object'):v}));
+}
+for(const c of report.checks||[]){
+ const line=append(el('checks'),'div',undefined,c.passed?'check':'check bad');
+ append(line,'b',c.passed?'PASS':'FAIL');
+ append(line,'span',label(c.field)+' · '+display(c.actual)+' / maximum '+display(c.maximum));
+}
+const peak=rows.reduce((a,row)=>Math.max(a,Math.abs(Number(row[cols[1]]))||0),0);
+let sortKey='',direction=1;
+const headers=[];
+for(const key of cols){
+ const th=append(el('head'),'th');headers.push(th);
+ const btn=append(th,'button',label(key)+' ↕');
+ btn.onclick=()=>{
+  direction=sortKey===key?-direction:1;sortKey=key;
+  headers.forEach((h,i)=>{h.removeAttribute('aria-sort');h.firstChild.textContent=label(cols[i])+' ↕'});
+  th.setAttribute('aria-sort',direction===1?'ascending':'descending');
+  btn.textContent=label(key)+(direction===1?' ↑':' ↓');render();
+ };
+}
+function render(){
+ const query=el('filter').value.toLowerCase();
+ const list=rows.filter(r=>cols.some(c=>display(r[c]).toLowerCase().includes(query)));
+ if(sortKey)list.sort((a,b)=>{
+  const x=a[sortKey],y=b[sortKey];
+  return direction*(typeof x==='number'&&typeof y==='number'?x-y:display(x).localeCompare(display(y)));
+ });
+ el('body').replaceChildren();
+ for(const row of list){
+  const tr=append(el('body'),'tr');
+  cols.forEach((key,i)=>{
+   const v=row[key],td=append(tr,'td',display(v));
+   if(i===1&&peak&&typeof v==='number'){
+    const bar=append(td,'span',undefined,'bar');
+    const fill=append(bar,'i');fill.style.width=100*Math.abs(v)/peak+'%';
+    if(v<0)fill.style.background='#9ca9bb';
+   }
+  });
+ }
+ el('count').textContent=list.length+' of '+rows.length+' rows';
+ el('empty').hidden=list.length!==0;
+ el('empty').textContent=rows.length?'No rows match the filter.':'No entries in this section.';
+}
+el('filter').oninput=render;
+el('print').onclick=()=>window.print();
+el('save').onclick=()=>{
+ const file=URL.createObjectURL(new Blob([el('raw').textContent],{type:'application/json'}));
+ const a=document.createElement('a');a.href=file;a.download='BOMStrata-report.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(file),1000);
+};
+render();
+</script></body></html>

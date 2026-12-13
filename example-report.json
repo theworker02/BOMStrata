@@ -1,0 +1,91 @@
+{
+  "changes": [
+    {
+      "component": [
+        "library",
+        "",
+        "codec"
+      ],
+      "added": [
+        "2"
+      ],
+      "removed": [
+        "1"
+      ],
+      "retained": []
+    }
+  ],
+  "routes": {
+    "before": {
+      "root": "app",
+      "reachable": [
+        "codec",
+        "parser"
+      ],
+      "unreachable": [],
+      "unresolved": [],
+      "bottlenecks": [
+        {
+          "ref": "parser",
+          "count": 1,
+          "downstream": [
+            "codec"
+          ]
+        }
+      ],
+      "edges": [
+        [
+          "app",
+          "parser"
+        ],
+        [
+          "parser",
+          "codec"
+        ]
+      ]
+    },
+    "after": {
+      "root": "app",
+      "reachable": [
+        "codec",
+        "parser"
+      ],
+      "unreachable": [],
+      "unresolved": [],
+      "bottlenecks": [
+        {
+          "ref": "parser",
+          "count": 1,
+          "downstream": [
+            "codec"
+          ]
+        }
+      ],
+      "edges": [
+        [
+          "app",
+          "parser"
+        ],
+        [
+          "parser",
+          "codec"
+        ]
+      ]
+    },
+    "newly_reachable": [],
+    "no_longer_reachable": [],
+    "added_edges": [],
+    "removed_edges": [],
+    "unresolved_count": 0,
+    "bottleneck_count": 1,
+    "largest_impact": 1
+  },
+  "checks": [
+    {
+      "field": "largest_impact",
+      "maximum": 1,
+      "actual": 1,
+      "passed": true
+    }
+  ]
+}
