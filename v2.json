@@ -1,0 +1,45 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "app",
+      "version": "1",
+      "bom-ref": "app"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "parser",
+      "version": "1",
+      "bom-ref": "parser"
+    },
+    {
+      "type": "library",
+      "name": "codec",
+      "version": "2",
+      "bom-ref": "codec"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app",
+      "dependsOn": [
+        "parser"
+      ]
+    },
+    {
+      "ref": "parser",
+      "dependsOn": [
+        "codec"
+      ]
+    },
+    {
+      "ref": "codec",
+      "dependsOn": []
+    }
+  ]
+}
